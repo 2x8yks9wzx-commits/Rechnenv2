@@ -1,0 +1,324 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.screen{display:none;padding:1.25rem 1rem}
+.screen.active{display:block}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1rem}
+h1{font-size:22px;font-weight:500;margin-bottom:0.25rem}
+h2{font-size:18px;font-weight:500;margin-bottom:1rem}
+h3{font-size:15px;font-weight:500;margin-bottom:0.75rem;color:var(--color-text-secondary)}
+label{font-size:14px;color:var(--color-text-secondary);display:block;margin-bottom:6px}
+select,input[type=number]{width:100%;padding:8px 12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:15px;background:var(--color-background-primary);color:var(--color-text-primary);margin-bottom:1rem}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:15px;font-weight:500;cursor:pointer;background:transparent;color:var(--color-text-primary);transition:background 0.15s}
+.btn:hover{background:var(--color-background-secondary)}
+.btn:active{transform:scale(0.98)}
+.btn-primary{background:#1D9E75;border-color:#1D9E75;color:#fff}
+.btn-primary:hover{background:#0F6E56}
+.btn-big{width:100%;justify-content:center;font-size:17px;padding:14px;margin-top:0.5rem}
+.checkbox-group{display:flex;flex-direction:column;gap:0}
+.cb-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--border-radius-md);cursor:pointer;transition:background 0.1s}
+.cb-item:hover{background:var(--color-background-secondary)}
+.cb-item input[type=checkbox]{width:18px;height:18px;cursor:pointer;accent-color:#1D9E75;margin:0}
+.cb-label{font-size:15px;color:var(--color-text-primary);cursor:pointer}
+.cb-sub{font-size:12px;color:var(--color-text-secondary)}
+.section-title{font-size:12px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;padding:0 4px}
+.divider{height:0.5px;background:var(--color-border-tertiary);margin:8px 0}
+.progress-bar{height:6px;background:var(--color-background-secondary);border-radius:3px;margin-bottom:1.25rem}
+.progress-fill{height:100%;background:#1D9E75;border-radius:3px;transition:width 0.3s}
+.task-num{font-size:13px;color:var(--color-text-secondary);margin-bottom:0.75rem;text-align:center}
+.speaking-indicator{display:none;align-items:center;gap:8px;font-size:13px;color:#1D9E75;margin-bottom:1rem;justify-content:center}
+.speaking-indicator.active{display:flex}
+.dot{width:7px;height:7px;border-radius:50%;background:#1D9E75;animation:pulse 0.8s infinite alternate}
+.dot:nth-child(2){animation-delay:0.2s}.dot:nth-child(3){animation-delay:0.4s}
+@keyframes pulse{to{opacity:0.2}}
+.answer-box{text-align:center;padding:1.5rem 0}
+.answer-input{font-size:36px;font-weight:500;width:160px;text-align:center;padding:12px;border:2px solid var(--color-border-secondary);border-radius:var(--border-radius-lg)}
+.answer-input:focus{outline:none;border-color:#1D9E75;box-shadow:0 0 0 3px rgba(29,158,117,0.15)}
+.hint{font-size:13px;color:var(--color-text-secondary);margin-top:0.75rem}
+.task-tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--color-background-secondary);color:var(--color-text-secondary);margin-bottom:0.5rem}
+.results-header{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:1rem}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:0.875rem;text-align:center}
+.metric-val{font-size:24px;font-weight:500}
+.metric-lbl{font-size:12px;color:var(--color-text-secondary);margin-top:3px}
+.result-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:14px;gap:8px}
+.result-row:last-child{border-bottom:none}
+.task-text{font-weight:500;font-size:14px;min-width:80px}
+.badge{padding:3px 9px;border-radius:99px;font-size:11px;font-weight:500;white-space:nowrap}
+.badge-ok{background:#EAF3DE;color:#3B6D11}
+.badge-err{background:#FCEBEB;color:#A32D2D}
+.badge-skip{background:#F1EFE8;color:#5F5E5A}
+.error-section{margin-top:0.5rem}
+.error-cat{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:13px}
+.error-cat:last-child{border-bottom:none}
+.error-cat-name{color:var(--color-text-primary)}
+.error-bar-wrap{flex:1;margin:0 12px;height:6px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden}
+.error-bar{height:100%;border-radius:3px;background:#E24B4A}
+.error-nums{font-size:12px;color:var(--color-text-secondary);white-space:nowrap}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.warn{font-size:13px;color:#A32D2D;padding:8px 12px;background:#FCEBEB;border-radius:var(--border-radius-md);margin-top:0.5rem;display:none}
+</style>
+
+<div id="s-setup" class="screen active">
+  <h1 style="margin-bottom:0.25rem">Mathe-Diktat</h1>
+  <p style="font-size:14px;color:var(--color-text-secondary);margin-bottom:1.25rem">Aufgaben werden vorgelesen — Ergebnis eintippen</p>
+
+  <div class="card">
+    <h3>Zahlenräume</h3>
+    <div class="checkbox-group">
+      <label class="cb-item"><input type="checkbox" class="zr" value="10"> <span class="cb-label">Zahlenraum bis 10</span></label>
+      <label class="cb-item"><input type="checkbox" class="zr" value="20" checked> <span class="cb-label">Zahlenraum bis 20</span></label>
+      <label class="cb-item"><input type="checkbox" class="zr" value="50"> <span class="cb-label">Zahlenraum bis 50</span></label>
+      <label class="cb-item"><input type="checkbox" class="zr" value="100"> <span class="cb-label">Zahlenraum bis 100</span></label>
+      <label class="cb-item"><input type="checkbox" class="zr" value="1000"> <span class="cb-label">Zahlenraum bis 1000</span></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Übergang</h3>
+    <div class="checkbox-group">
+      <label class="cb-item"><input type="checkbox" id="cb-mit" checked> <span class="cb-label">Mit Zehnerübergang <span class="cb-sub">z.B. 7 + 5, 13 − 4</span></span></label>
+      <label class="cb-item"><input type="checkbox" id="cb-ohne" checked> <span class="cb-label">Ohne Zehnerübergang <span class="cb-sub">z.B. 3 + 4, 15 − 3</span></span></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Rechenart</h3>
+    <div class="checkbox-group">
+      <label class="cb-item"><input type="checkbox" id="cb-plus" checked> <span class="cb-label">Plus</span></label>
+      <label class="cb-item"><input type="checkbox" id="cb-minus" checked> <span class="cb-label">Minus</span></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <label>Anzahl Aufgaben</label>
+    <select id="count">
+      <option value="5">5 Aufgaben</option>
+      <option value="10" selected>10 Aufgaben</option>
+      <option value="15">15 Aufgaben</option>
+      <option value="20">20 Aufgaben</option>
+    </select>
+    <label>Stimme</label>
+    <select id="voiceSel"></select>
+  </div>
+
+  <div class="warn" id="warn-cfg">Bitte mindestens einen Zahlenraum, eine Rechenart und eine Übergangsoption auswählen.</div>
+  <button class="btn btn-primary btn-big" onclick="startSession()"><i class="ti ti-player-play" aria-hidden="true"></i> Starten</button>
+</div>
+
+<div id="s-task" class="screen">
+  <div class="progress-bar"><div class="progress-fill" id="pbar" style="width:0%"></div></div>
+  <p class="task-num" id="task-num"></p>
+  <div class="speaking-indicator" id="speak-ind">
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    <span>Wird vorgelesen…</span>
+  </div>
+  <div class="answer-box">
+    <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:1rem">Ergebnis eingeben:</p>
+    <input class="answer-input" type="number" id="ans-input" placeholder="?" autocomplete="off" onkeydown="handleKey(event)">
+    <p class="hint">Enter zum Bestätigen</p>
+  </div>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:1rem">
+    <button class="btn" onclick="repeatTask()"><i class="ti ti-refresh" aria-hidden="true"></i> Nochmal</button>
+    <button class="btn" onclick="skipTask()"><i class="ti ti-arrow-right" aria-hidden="true"></i> Überspringen</button>
+  </div>
+  <button class="btn btn-primary btn-big" onclick="submitAnswer()"><i class="ti ti-check" aria-hidden="true"></i> Bestätigen</button>
+</div>
+
+<div id="s-results" class="screen">
+  <h2>Auswertung</h2>
+  <div class="results-header">
+    <div class="metric"><div class="metric-val" id="r-correct">—</div><div class="metric-lbl">Richtig</div></div>
+    <div class="metric"><div class="metric-val" id="r-wrong">—</div><div class="metric-lbl">Falsch</div></div>
+    <div class="metric"><div class="metric-val" id="r-pct">—</div><div class="metric-lbl">Prozent</div></div>
+  </div>
+
+  <div class="card">
+    <h3>Fehleranalyse nach Aufgabentyp</h3>
+    <div id="error-analysis"></div>
+  </div>
+
+  <div class="card">
+    <h3>Alle Aufgaben</h3>
+    <div id="result-list"></div>
+  </div>
+
+  <button class="btn btn-primary btn-big" onclick="restart()"><i class="ti ti-refresh" aria-hidden="true"></i> Neue Runde</button>
+</div>
+
+<script>
+let tasks=[], results=[], current=0, voices=[];
+
+function randInt(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+
+function hasCarry(a,b,op){
+  if(op==='+'){
+    const a1=a%10, b1=b%10;
+    return (a1+b1)>=10;
+  } else {
+    const a1=a%10, b1=b%10;
+    return b1>a1;
+  }
+}
+
+function genTask(maxVal, op, needCarry){
+  let a,b,tries=0;
+  do {
+    if(op==='+'){
+      a=randInt(1,maxVal-1);
+      b=randInt(1,maxVal-a);
+    } else {
+      a=randInt(2,maxVal);
+      b=randInt(1,a-1);
+    }
+    tries++;
+    if(tries>200)break;
+  } while(hasCarry(a,b,op)!==needCarry);
+  return {a,b,op,result:op==='+'?a+b:a-b,maxVal,carry:hasCarry(a,b,op)};
+}
+
+function buildPool(){
+  const zrs=[...document.querySelectorAll('.zr:checked')].map(c=>parseInt(c.value));
+  const mitCarry=document.getElementById('cb-mit').checked;
+  const ohneCarry=document.getElementById('cb-ohne').checked;
+  const plus=document.getElementById('cb-plus').checked;
+  const minus=document.getElementById('cb-minus').checked;
+  if(!zrs.length||(!mitCarry&&!ohneCarry)||(!plus&&!minus)){
+    document.getElementById('warn-cfg').style.display='block';
+    return null;
+  }
+  document.getElementById('warn-cfg').style.display='none';
+  let pool=[];
+  zrs.forEach(z=>{
+    [true,false].forEach(carry=>{
+      if(carry&&!mitCarry)return;
+      if(!carry&&!ohneCarry)return;
+      if(plus)pool.push({maxVal:z,op:'+',carry});
+      if(minus)pool.push({maxVal:z,op:'-',carry});
+    });
+  });
+  return pool;
+}
+
+function startSession(){
+  const pool=buildPool();
+  if(!pool)return;
+  const n=parseInt(document.getElementById('count').value);
+  tasks=[];results=[];current=0;
+  for(let i=0;i<n;i++){
+    const cfg=pool[Math.floor(Math.random()*pool.length)];
+    tasks.push(genTask(cfg.maxVal,cfg.op,cfg.carry));
+  }
+  showScreen('s-task');
+  showTask();
+}
+
+function taskLabel(t){
+  const op=t.op==='+'?'Plus':'Minus';
+  const ue=t.carry?'mit Übergang':'ohne Übergang';
+  return `ZR${t.maxVal} · ${op} · ${ue}`;
+}
+
+function loadVoices(){
+  voices=window.speechSynthesis.getVoices().filter(v=>v.lang.startsWith('de'));
+  if(!voices.length)voices=window.speechSynthesis.getVoices();
+  const sel=document.getElementById('voiceSel');
+  sel.innerHTML='';
+  voices.forEach((v,i)=>{
+    const o=document.createElement('option');
+    o.value=i;o.textContent=v.name+' ('+v.lang+')';
+    sel.appendChild(o);
+  });
+}
+window.speechSynthesis.onvoiceschanged=loadVoices;
+loadVoices();
+
+function speak(text,onEnd){
+  window.speechSynthesis.cancel();
+  const utt=new SpeechSynthesisUtterance(text);
+  const vi=parseInt(document.getElementById('voiceSel').value)||0;
+  if(voices[vi])utt.voice=voices[vi];
+  utt.lang='de-DE';utt.rate=0.82;utt.pitch=1;
+  document.getElementById('speak-ind').classList.add('active');
+  utt.onend=()=>{document.getElementById('speak-ind').classList.remove('active');if(onEnd)onEnd();};
+  window.speechSynthesis.speak(utt);
+}
+
+function taskToSpeech(t){
+  return t.a+(t.op==='+'?' plus ':' minus ')+t.b;
+}
+
+function showTask(){
+  const total=tasks.length;
+  document.getElementById('pbar').style.width=Math.round((current/total)*100)+'%';
+  document.getElementById('task-num').textContent='Aufgabe '+(current+1)+' von '+total;
+  document.getElementById('ans-input').value='';
+  setTimeout(()=>document.getElementById('ans-input').focus(),100);
+  speak(taskToSpeech(tasks[current]),()=>setTimeout(()=>document.getElementById('ans-input').focus(),100));
+}
+
+function repeatTask(){speak(taskToSpeech(tasks[current]),()=>document.getElementById('ans-input').focus());}
+
+function handleKey(e){if(e.key==='Enter')submitAnswer();}
+
+function submitAnswer(){
+  const val=document.getElementById('ans-input').value;
+  const t=tasks[current];
+  if(val===''){results.push({task:t,given:null,skipped:true});nextTask();return;}
+  const given=parseInt(val);
+  results.push({task:t,given,correct:given===t.result,skipped:false});
+  nextTask();
+}
+
+function skipTask(){results.push({task:tasks[current],given:null,skipped:true});nextTask();}
+
+function nextTask(){current++;if(current>=tasks.length)showResults();else showTask();}
+
+function showResults(){
+  window.speechSynthesis.cancel();
+  showScreen('s-results');
+  const correct=results.filter(r=>r.correct).length;
+  const wrong=results.filter(r=>!r.correct&&!r.skipped).length;
+  const pct=Math.round((correct/results.length)*100);
+  document.getElementById('r-correct').textContent=correct;
+  document.getElementById('r-wrong').textContent=wrong;
+  document.getElementById('r-pct').textContent=pct+'%';
+
+  // Fehleranalyse
+  const cats={};
+  results.forEach(r=>{
+    const key=taskLabel(r.task);
+    if(!cats[key])cats[key]={total:0,errors:0};
+    cats[key].total++;
+    if(!r.correct&&!r.skipped)cats[key].errors++;
+  });
+  const ea=document.getElementById('error-analysis');
+  ea.innerHTML='';
+  const maxErr=Math.max(...Object.values(cats).map(c=>c.errors),1);
+  const sorted=Object.entries(cats).sort((a,b)=>b[1].errors-a[1].errors);
+  sorted.forEach(([key,c])=>{
+    const pct=c.total>0?Math.round((c.errors/c.total)*100):0;
+    const barW=Math.round((c.errors/maxErr)*100);
+    const div=document.createElement('div');
+    div.className='error-cat';
+    div.innerHTML=`<span class="error-cat-name">${key}</span><div class="error-bar-wrap"><div class="error-bar" style="width:${barW}%"></div></div><span class="error-nums">${c.errors}/${c.total} (${pct}%)</span>`;
+    ea.appendChild(div);
+  });
+
+  // Aufgabenliste
+  const list=document.getElementById('result-list');
+  list.innerHTML='';
+  results.forEach((r,i)=>{
+    const t=r.task;
+    const div=document.createElement('div');
+    div.className='result-row';
+    let badge='';
+    if(r.skipped)badge='<span class="badge badge-skip">Übersprungen</span>';
+    else if(r.correct)badge='<span class="badge badge-ok">✓ Richtig</span>';
+    else badge=`<span class="badge badge-err">✗ ${r.given} statt ${t.result}</span>`;
+    div.innerHTML=`<span class="task-text">${i+1}. ${t.a} ${t.op} ${t.b} = ${t.result}</span><span style="font-size:11px;color:var(--color-text-secondary)">${taskLabel(t)}</span>${badge}`;
+    list.appendChild(div);
+  });
+}
+
+function restart(){showScreen('s-setup');}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+</script>
